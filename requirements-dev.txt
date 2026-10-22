@@ -1,0 +1,5 @@
+-r requirements.txt
+pyspark>=3.5,<5
+pytest>=8
+moto[s3,sns,sqs]>=5
+cfn-lint>=1.0

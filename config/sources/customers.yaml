@@ -1,0 +1,65 @@
+# Data contract for the CRM customer extract.
+# One YAML per source: adding a new feed = adding a file here, no code change.
+source: customers
+description: Daily customer master extract from the CRM
+owner: crm-data-team@example.com
+
+match:                     # glob(s) matched against the S3 object key
+  patterns:
+    - "landing/customers/*.csv"
+
+file:
+  format: csv              # csv | parquet | json (newline-delimited)
+  delimiter: ","
+  header: true
+
+schema:
+  allow_extra_columns: false
+  extra_columns_severity: error   # schema drift blocks the file
+  columns:
+    - { name: customer_id,    type: integer,  nullable: false }
+    - { name: first_name,     type: string,   nullable: false }
+    - { name: last_name,      type: string,   nullable: false }
+    - { name: email,          type: string,   nullable: false }
+    - { name: country,        type: string }
+    - { name: age,            type: integer }
+    - { name: signup_date,    type: date }
+    - { name: is_active,      type: boolean }
+    - { name: lifetime_value, type: double }
+
+quality_rules:
+  - name: customer_id_unique
+    type: unique
+    columns: [customer_id]
+
+  - name: email_format
+    type: regex
+    column: email
+    pattern: '^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$'
+    severity: warn              # bad emails are reported but do not block the load
+    max_failure_pct: 2          # ...and only become a warning above 2% of rows
+
+  - name: country_iso_allowed
+    type: accepted_values
+    column: country
+    values: [US, CA, GB, IN, DE, FR, AU]
+
+  - name: age_realistic
+    type: range
+    column: age
+    min: 18
+    max: 120
+
+  - name: first_name_length
+    type: length
+    column: first_name
+    min: 1
+    max: 50
+
+  - name: signup_not_in_future
+    type: sql_expression        # runs on DuckDB and Spark; skipped on the pandas fallback
+    expression: "signup_date IS NULL OR TRY_CAST(signup_date AS DATE) <= CURRENT_DATE"
+
+  - name: file_not_empty
+    type: row_count
+    min: 1

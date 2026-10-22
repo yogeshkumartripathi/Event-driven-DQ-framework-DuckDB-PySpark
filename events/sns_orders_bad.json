@@ -1,0 +1,18 @@
+{
+  "Records": [
+    {
+      "EventSource": "aws:sns",
+      "EventVersion": "1.0",
+      "EventSubscriptionArn": "arn:aws:sns:us-east-1:123456789012:dq-file-arrivals:d869f3d9-df1c-4c93-aaee-87ebb34a3d9a",
+      "Sns": {
+        "Type": "Notification",
+        "MessageId": "a91b9a28-f99d-4e6e-ab6e-cccc399496df",
+        "TopicArn": "arn:aws:sns:us-east-1:123456789012:dq-file-arrivals",
+        "Subject": "Amazon S3 Notification",
+        "Message": "{\"Records\": [{\"eventVersion\": \"2.1\", \"eventSource\": \"aws:s3\", \"awsRegion\": \"us-east-1\", \"eventTime\": \"2026-10-21T12:00:00Z\", \"eventName\": \"ObjectCreated:Put\", \"s3\": {\"s3SchemaVersion\": \"1.0\", \"bucket\": {\"name\": \"dq-landing-bucket\", \"arn\": \"arn:aws:s3:::dq-landing-bucket\"}, \"object\": {\"key\": \"landing/orders/orders_bad_20261021_1300.csv\", \"size\": 302462, \"eTag\": \"66f6a419a09a4406ae8ae12a36663f9e\"}}}]}",
+        "Timestamp": "2026-10-21T12:00:00Z",
+        "MessageAttributes": {}
+      }
+    }
+  ]
+}

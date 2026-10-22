@@ -1,0 +1,64 @@
+source: orders
+description: Hourly order feed from the e-commerce platform
+owner: commerce-data-team@example.com
+
+match:
+  patterns:
+    - "landing/orders/*.csv"
+
+file:
+  format: csv
+  delimiter: ","
+  header: true
+
+schema:
+  allow_extra_columns: false
+  extra_columns_severity: error
+  columns:
+    - { name: order_id,     type: integer,   nullable: false }
+    - { name: customer_id,  type: integer,   nullable: false }
+    - { name: order_ts,     type: timestamp, nullable: false }
+    - { name: status,       type: string,    nullable: false }
+    - { name: quantity,     type: integer,   nullable: false }
+    - { name: unit_price,   type: double,    nullable: false }
+    - { name: total_amount, type: double,    nullable: false }
+    - { name: currency,     type: string }
+
+quality_rules:
+  - name: order_id_unique
+    type: unique
+    columns: [order_id]
+
+  - name: status_valid
+    type: accepted_values
+    column: status
+    values: [PLACED, SHIPPED, DELIVERED, CANCELLED, RETURNED]
+
+  - name: quantity_positive
+    type: range
+    column: quantity
+    min: 1
+    max: 1000
+
+  - name: unit_price_sane
+    type: range
+    column: unit_price
+    min: 0
+    max: 100000
+
+  - name: total_matches_line_items
+    type: sql_expression
+    expression: >-
+      ABS(TRY_CAST(total_amount AS DOUBLE)
+          - TRY_CAST(quantity AS DOUBLE) * TRY_CAST(unit_price AS DOUBLE)) < 0.01
+    max_failure_pct: 0.1        # tolerate rounding noise on a tiny share of rows
+
+  - name: currency_usd_only
+    type: accepted_values
+    column: currency
+    values: [USD]
+    severity: warn
+
+  - name: at_least_one_order
+    type: row_count
+    min: 1

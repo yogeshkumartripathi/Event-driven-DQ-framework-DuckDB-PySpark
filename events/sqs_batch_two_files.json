@@ -1,0 +1,18 @@
+{
+  "Records": [
+    {
+      "messageId": "c45bec5f-a34d-446f-a5c9-655d3ead153b",
+      "eventSource": "aws:sqs",
+      "awsRegion": "us-east-1",
+      "eventSourceARN": "arn:aws:sqs:us-east-1:123456789012:dq-file-arrivals",
+      "body": "{\"Records\": [{\"eventVersion\": \"2.1\", \"eventSource\": \"aws:s3\", \"awsRegion\": \"us-east-1\", \"eventTime\": \"2026-10-21T12:00:00Z\", \"eventName\": \"ObjectCreated:Put\", \"s3\": {\"s3SchemaVersion\": \"1.0\", \"bucket\": {\"name\": \"dq-landing-bucket\", \"arn\": \"arn:aws:s3:::dq-landing-bucket\"}, \"object\": {\"key\": \"landing/customers/customers_20261021.csv\", \"size\": 73478, \"eTag\": \"279285b3a04841378908b14487db951f\"}}}]}"
+    },
+    {
+      "messageId": "20c9626d-838e-4268-ac6f-2a0fc7cb26cb",
+      "eventSource": "aws:sqs",
+      "awsRegion": "us-east-1",
+      "eventSourceARN": "arn:aws:sqs:us-east-1:123456789012:dq-file-arrivals",
+      "body": "{\"Records\": [{\"eventVersion\": \"2.1\", \"eventSource\": \"aws:s3\", \"awsRegion\": \"us-east-1\", \"eventTime\": \"2026-10-21T12:00:00Z\", \"eventName\": \"ObjectCreated:Put\", \"s3\": {\"s3SchemaVersion\": \"1.0\", \"bucket\": {\"name\": \"dq-landing-bucket\", \"arn\": \"arn:aws:s3:::dq-landing-bucket\"}, \"object\": {\"key\": \"landing/orders/orders_20261021_1200.csv\", \"size\": 297292, \"eTag\": \"7cb997b02c354bfab5ba958f8d4c07e8\"}}}]}"
+    }
+  ]
+}

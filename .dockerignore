@@ -1,0 +1,10 @@
+.venv
+.git
+local_s3
+.dq_work
+tests
+events
+docs
+**/__pycache__
+*.egg-info
+.pytest_cache

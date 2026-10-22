@@ -1,0 +1,27 @@
+{
+  "version": "0",
+  "id": "c2591bbd-6358-4099-ae35-3142b6a04e8e",
+  "detail-type": "Object Created",
+  "source": "aws.s3",
+  "account": "123456789012",
+  "time": "2026-10-21T12:00:00Z",
+  "region": "us-east-1",
+  "resources": [
+    "arn:aws:s3:::dq-landing-bucket"
+  ],
+  "detail": {
+    "version": "0",
+    "bucket": {
+      "name": "dq-landing-bucket"
+    },
+    "object": {
+      "key": "landing/orders/orders_large_5mb.csv",
+      "etag": "b220ce7839db4bc6a2e54ff8fc28bcc8",
+      "sequencer": "0066A1B2C3D4E5F6",
+      "size": 6057414
+    },
+    "request-id": "9EC7891ECCDF42FF",
+    "requester": "123456789012",
+    "reason": "PutObject"
+  }
+}

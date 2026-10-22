@@ -1,0 +1,18 @@
+{
+  "Records": [
+    {
+      "EventSource": "aws:sns",
+      "EventVersion": "1.0",
+      "EventSubscriptionArn": "arn:aws:sns:us-east-1:123456789012:dq-file-arrivals:fa4496c4-63dc-4bc1-96a5-a2e2b8616bdb",
+      "Sns": {
+        "Type": "Notification",
+        "MessageId": "db2ed063-d1b6-4b1d-883f-75b2a9e61f75",
+        "TopicArn": "arn:aws:sns:us-east-1:123456789012:dq-file-arrivals",
+        "Subject": "File landed: orders",
+        "Message": "{\"bucket\": \"dq-landing-bucket\", \"key\": \"landing/orders/orders_20261021_1200.csv\", \"source_name\": \"orders\"}",
+        "Timestamp": "2026-10-21T12:00:00Z",
+        "MessageAttributes": {}
+      }
+    }
+  ]
+}

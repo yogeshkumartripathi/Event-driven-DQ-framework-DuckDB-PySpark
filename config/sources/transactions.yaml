@@ -1,0 +1,45 @@
+source: transactions
+description: Card and account transactions delivered as Parquet
+owner: payments-data-team@example.com
+
+match:
+  patterns:
+    - "landing/transactions/*.parquet"
+
+file:
+  format: parquet
+
+schema:
+  allow_extra_columns: true      # new optional columns are tolerated for this feed
+  columns:
+    - { name: txn_id,     type: string, nullable: false }
+    - { name: account_id, type: string, nullable: false }
+    - { name: amount,     type: double, nullable: false }
+    - { name: txn_date,   type: date,   nullable: false }
+    - { name: channel,    type: string }
+
+quality_rules:
+  - name: txn_id_unique
+    type: unique
+    columns: [txn_id]
+
+  - name: account_id_format
+    type: regex
+    column: account_id
+    pattern: '^ACC[0-9]{6}$'
+
+  - name: channel_valid
+    type: accepted_values
+    column: channel
+    values: [ONLINE, BRANCH, ATM, MOBILE]
+
+  - name: amount_within_limits
+    type: range
+    column: amount
+    min: -50000
+    max: 50000
+
+# Optional: route this feed's outputs somewhere specific
+outputs:
+  valid_prefix: curated/payments/transactions
+  quarantine_prefix: quarantine/payments/transactions

@@ -1,0 +1,27 @@
+{
+  "version": "0",
+  "id": "2423203a-3097-4af4-8ec4-76edb740635b",
+  "detail-type": "Object Created",
+  "source": "aws.s3",
+  "account": "123456789012",
+  "time": "2026-10-21T12:00:00Z",
+  "region": "us-east-1",
+  "resources": [
+    "arn:aws:s3:::dq-landing-bucket"
+  ],
+  "detail": {
+    "version": "0",
+    "bucket": {
+      "name": "dq-landing-bucket"
+    },
+    "object": {
+      "key": "landing/customers/customers_bad_20261021.csv",
+      "etag": "c1bc9a13f44c40d3a61ca7cf7c83ee7f",
+      "sequencer": "0066A1B2C3D4E5F6",
+      "size": 73558
+    },
+    "request-id": "CABB47465CCB4E86",
+    "requester": "123456789012",
+    "reason": "PutObject"
+  }
+}

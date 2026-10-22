@@ -1,0 +1,5 @@
+{
+  "bucket": "dq-landing-bucket",
+  "key": "landing/customers/customers_20261021.csv",
+  "source_name": "customers"
+}

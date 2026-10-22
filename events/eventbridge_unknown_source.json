@@ -1,0 +1,26 @@
+{
+  "version": "0",
+  "id": "7f8f0093-26de-4dec-9108-afaa91de72c5",
+  "detail-type": "Object Created",
+  "source": "aws.s3",
+  "account": "123456789012",
+  "time": "2026-10-21T12:00:00Z",
+  "region": "us-east-1",
+  "resources": [
+    "arn:aws:s3:::dq-landing-bucket"
+  ],
+  "detail": {
+    "version": "0",
+    "bucket": {
+      "name": "dq-landing-bucket"
+    },
+    "object": {
+      "key": "landing/unknown/mystery.csv",
+      "etag": "46c50f4151b241b9924bc90c44a28ec2",
+      "sequencer": "0066A1B2C3D4E5F6"
+    },
+    "request-id": "6E3D8D5B7E404689",
+    "requester": "123456789012",
+    "reason": "PutObject"
+  }
+}

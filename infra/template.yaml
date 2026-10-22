@@ -1,0 +1,128 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Event-driven data quality framework (EventBridge/SNS -> Lambda -> DuckDB/PySpark/pandas)
+
+Parameters:
+  SizeThresholdMb:
+    Type: Number
+    Default: 100
+    Description: Files larger than this use the large-file engine chain (PySpark first)
+  AlertEmail:
+    Type: String
+    Default: ""
+    Description: Optional email subscribed to FAILED/ERROR results
+
+Conditions:
+  HasAlertEmail: !Not [!Equals [!Ref AlertEmail, ""]]
+
+Resources:
+  # Landing zone. EventBridge notifications are enabled on the bucket, so every
+  # ObjectCreated event lands on the default event bus - no bucket->Lambda coupling.
+  LandingBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      NotificationConfiguration:
+        EventBridgeConfiguration:
+          EventBridgeEnabled: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  # Producers that are not S3-native can announce files here (custom message shape).
+  FileArrivalTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub "${AWS::StackName}-file-arrivals"
+
+  # Validation outcomes. Subscribers filter on the 'status' message attribute.
+  ResultTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub "${AWS::StackName}-dq-results"
+
+  AlertSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasAlertEmail
+    Properties:
+      TopicArn: !Ref ResultTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+      FilterPolicy:
+        status: [FAILED, ERROR]
+
+  DeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      MessageRetentionPeriod: 1209600
+
+  DqFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      Architectures: [x86_64]
+      MemorySize: 4096          # raise toward 10240 for files near the Spark ceiling
+      Timeout: 900
+      EphemeralStorage:
+        Size: 10240             # /tmp holds the downloaded file + DuckDB/Spark spill
+      DeadLetterQueue:
+        Type: SQS
+        TargetArn: !GetAtt DeadLetterQueue.Arn
+      Environment:
+        Variables:
+          DQ_STORAGE_MODE: s3
+          DQ_SIZE_THRESHOLD_MB: !Ref SizeThresholdMb
+          DQ_RESULT_TOPIC_ARN: !Ref ResultTopic
+          DQ_SMALL_FILE_ENGINES: duckdb,pandas
+          DQ_LARGE_FILE_ENGINES: spark,pandas
+          DQ_SPARK_DRIVER_MEMORY: 3g
+      Policies:
+        - S3CrudPolicy:
+            BucketName: !Ref LandingBucket
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt ResultTopic.TopicName
+      Events:
+        # Path 1: S3 -> EventBridge -> Lambda. Only the landing/ prefix, so the
+        # function's own writes (validated/, quarantine/, dq-reports/) never re-trigger it.
+        LandingObjectCreated:
+          Type: EventBridgeRule
+          Properties:
+            Pattern:
+              source: [aws.s3]
+              detail-type: [Object Created]
+              detail:
+                bucket:
+                  name: [!Ref LandingBucket]
+                object:
+                  key: [{ prefix: landing/ }]
+            RetryPolicy:
+              MaximumRetryAttempts: 2
+              MaximumEventAgeInSeconds: 3600
+            DeadLetterConfig:
+              Type: SQS
+        # Path 2: producer publishes a "file landed" message to SNS
+        FileArrivalMessage:
+          Type: SNS
+          Properties:
+            Topic: !Ref FileArrivalTopic
+    Metadata:
+      Dockerfile: Dockerfile
+      DockerContext: ..
+      DockerTag: v1
+
+Outputs:
+  LandingBucketName:
+    Value: !Ref LandingBucket
+  FileArrivalTopicArn:
+    Value: !Ref FileArrivalTopic
+  ResultTopicArn:
+    Value: !Ref ResultTopic
+  FunctionName:
+    Value: !Ref DqFunction
+  DeadLetterQueueUrl:
+    Value: !Ref DeadLetterQueue

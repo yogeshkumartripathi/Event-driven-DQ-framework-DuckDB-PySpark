@@ -1,0 +1,16 @@
+{
+  "version": "0",
+  "id": "a883585f-a51d-455f-b33e-c14ef196e9b4",
+  "detail-type": "File Landed",
+  "source": "com.example.ingestion",
+  "account": "123456789012",
+  "time": "2026-10-21T12:00:00Z",
+  "region": "us-east-1",
+  "resources": [],
+  "detail": {
+    "bucket": "dq-landing-bucket",
+    "key": "landing/transactions/transactions_20261021.parquet",
+    "source_name": "transactions",
+    "producer": "payments-batch"
+  }
+}
