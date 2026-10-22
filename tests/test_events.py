@@ -40,6 +40,18 @@ def test_sqs_batch_returns_every_file():
     assert len(refs) == 2 and all(r.trigger == "sqs>s3" for r in refs)
 
 
+def test_sqs_wrapping_sns_wrapping_s3():
+    # S3 -> SNS -> SQS -> Lambda: the SQS body is the SNS notification object, not a Records list
+    sns_body = {"Type": "Notification", "TopicArn": "arn:aws:sns:us-east-1:1:t",
+                "Message": json.dumps(S3_NOTIFICATION)}
+    [ref] = parse_event({"Records": [{"eventSource": "aws:sqs", "body": json.dumps(sns_body)}]})
+    assert ref.key == "landing/orders/a b.csv" and ref.trigger == "sqs>sns>s3"
+
+
+def test_s3_test_event_is_ignored():
+    assert parse_event({"Service": "Amazon S3", "Event": "s3:TestEvent", "Bucket": "b"}) == []
+
+
 def test_eventbridge_custom_detail():
     event = {"source": "com.example", "detail-type": "File Landed",
              "detail": {"bucket": "b", "key": "k.parquet", "source_name": "transactions"}}

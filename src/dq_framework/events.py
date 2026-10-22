@@ -6,6 +6,7 @@ Supported shapes (they can be nested, e.g. S3 -> SNS -> SQS):
   3. S3 bucket notification               {"Records": [{"eventSource": "aws:s3", "s3": {...}}]}
   4. SNS envelope                         {"Records": [{"EventSource": "aws:sns", "Sns": {"Message": "<json>"}}]}
   5. SQS envelope                         {"Records": [{"eventSource": "aws:sqs", "body": "<json>"}]}
+     (body may itself be an SNS notification {"Type": "Notification", "Message": "<json>"})
   6. Direct / CLI invocation              {"bucket": "...", "key": "..."} or {"file_path": "./data.csv"}
 """
 
@@ -40,6 +41,14 @@ def parse_event(event: Any, trigger: str | None = None) -> list[FileRef]:
 
     if "detail" in event and ("detail-type" in event or "source" in event):
         return [_parse_eventbridge(event)]
+
+    # SNS notification body as delivered to SQS (raw message delivery off): no "Records" wrapper
+    if event.get("Type") == "Notification" and "Message" in event:
+        return [_retag(r, "sns") for r in parse_event(event["Message"], trigger="sns")]
+
+    # S3 sends this once when a notification is configured; there is no file to validate
+    if event.get("Event") == "s3:TestEvent":
+        return []
 
     return [_parse_direct(event, trigger or "direct")]
 
